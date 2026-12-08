@@ -14,7 +14,6 @@ import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { useAppEvent } from '@/composables/use-app-event'
-import { trackEvent } from '@/helpers/analytics'
 import { install_existing_instance, install_pack_to_existing_instance } from '@/helpers/install'
 import { kill, run } from '@/helpers/instance'
 import { get_by_instance_id } from '@/helpers/process'
@@ -52,15 +51,9 @@ async function checkProcess() {
 async function play(e) {
 	e?.stopPropagation()
 	loading.value = true
-	await run(props.instance.id)
-		.catch((err) => handleSevereError(err, { instanceId: props.instance.id }))
-		.finally(() => {
-			trackEvent('InstanceStart', {
-				loader: props.instance.loader,
-				game_version: props.instance.game_version,
-				source: 'HomeDashboard',
-			})
-		})
+	await run(props.instance.id).catch((err) =>
+		handleSevereError(err, { instanceId: props.instance.id }),
+	)
 	loading.value = false
 }
 
@@ -68,11 +61,6 @@ async function stop(e) {
 	e?.stopPropagation()
 	playing.value = false
 	await kill(props.instance.id).catch(handleError)
-	trackEvent('InstanceStop', {
-		loader: props.instance.loader,
-		game_version: props.instance.game_version,
-		source: 'HomeDashboard',
-	})
 }
 
 async function repair(e) {
