@@ -5,10 +5,10 @@ ByteLauncher is an independently maintained fork of `modrinth/code`. Its
 features and releases follow their own pace. Upstream remains available as a
 reference; there is no requirement to pull or merge each Modrinth release.
 
-The candidate source adopts upstream **v0.24.0**, including optional instance
-sandboxing and settings autosave. Its validation and publication are pending.
-The latest published ByteLauncher release remains
-[**v0.23.4-fork.1**](https://github.com/LianJordaan/ByteLauncher/releases/tag/v0.23.4-fork.1).
+The source is based on upstream **v0.24.0**, including optional instance
+sandboxing and settings autosave. The latest published ByteLauncher release is
+[**v0.24.0-fork.1**](https://github.com/LianJordaan/ByteLauncher/releases/tag/v0.24.0-fork.1),
+validated by the Windows build workflow and published 2026-12-08.
 Upstream source syncing and release publication remain separate, manual actions.
 
 ## The patch set at a glance
@@ -129,12 +129,12 @@ shared user-data directory.
 Keep upstream v0.23.4's Java4Shell workaround (`-XX:-UseBASE64Intrinsics` for
 supported Java versions) effective **after custom JVM arguments**. Updating Java
 and retaining this workaround are security mitigations, not proof of exploit
-immunity. The published **v0.23.4-fork.1** passed **35 compiled Rust tests** and
-Windows standalone app and online/offline installer builds in CI. Those results
-belong to the prior release; **v0.24.0** candidate validation is pending.
-Interactive managed-Java migration, launch, and deferred-cleanup smoke tests
-remain outstanding; source inspection and CI do not establish that runtime
-verification has passed.
+immunity. The published **v0.24.0-fork.1** passed **51 compiled Rust tests**
+(managed Java/security, launcher arguments, and sandbox path access), sandboxed
+JVM and built-helper smoke checks, and Windows standalone app and online/offline
+installer builds in CI. Interactive managed-Java migration, launch, and
+deferred-cleanup smoke tests remain outstanding; source inspection and CI do not
+establish that runtime verification has passed.
 
 ## Enabling the bundled auto-updater (later)
 

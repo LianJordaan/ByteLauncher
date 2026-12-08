@@ -25,7 +25,7 @@ A "Vencord for the Modrinth App": a forked Modrinth desktop app (Tauri v2 + WebV
 
 ## Current status
 
-The candidate source adopts upstream **v0.24.0**, including optional instance sandboxing and settings autosave; its validation and publication are pending. The latest published ByteLauncher release remains [**v0.23.4-fork.1**](https://github.com/LianJordaan/ByteLauncher/releases/tag/v0.23.4-fork.1); source syncing and release publication remain separate, manual actions. ByteLauncher is fully rebranded, defaults to a purple theme, and retains its plugins, Multi-Launch, hosting integration, and custom updater. Published releases provide a standalone `ByteLauncher.exe` plus online and offline NSIS installers; the shared `ModrinthApp` data identifier stays unchanged.
+The source is based on upstream **v0.24.0**, including optional instance sandboxing and settings autosave. The latest published ByteLauncher release is [**v0.24.0-fork.1**](https://github.com/LianJordaan/ByteLauncher/releases/tag/v0.24.0-fork.1), validated by Windows CI and live on the updater feed; source syncing and release publication remain separate, manual actions. ByteLauncher is fully rebranded, defaults to a purple theme, and retains its plugins, Multi-Launch, hosting integration, and custom updater. Published releases provide a standalone `ByteLauncher.exe` plus online and offline NSIS installers; the shared `ModrinthApp` data identifier stays unchanged.
 
 Upstream sync is **manual only**. Keep developing and releasing ByteLauncher independently, and merge a chosen upstream release when useful. Do not restore a schedule or assume every Modrinth release must be pulled. Run **Actions → Sync with upstream Modrinth** from `main`, optionally select `upstream_tag` (blank selects latest stable), and leave `publish_release` off unless the owner wants a release as part of that sync. The candidate Windows build must pass before the workflow updates `main`.
 
@@ -46,11 +46,12 @@ scheduled upstream sync or automatic release publication.
 
 Keep the upstream Java4Shell Base64-intrinsics workaround effective after custom
 JVM arguments. These changes mitigate risk without establishing exploit immunity.
-The published **v0.23.4-fork.1** passed **35 compiled Rust tests** and Windows app
-and installer builds in CI. These results belong to the prior release;
-**v0.24.0** candidate validation is pending. Interactive managed-Java migration,
-launch, and deferred-cleanup smoke testing remains outstanding; do not describe
-CI or source review as completed runtime verification. See
+The published **v0.24.0-fork.1** passed **51 compiled Rust tests** (managed
+Java/security, launcher arguments, and sandbox path access), sandbox JVM and
+built-helper smoke checks, and Windows app and installer builds in CI.
+Interactive managed-Java migration, launch, and deferred-cleanup smoke testing
+remains outstanding; do not describe CI or source review as completed runtime
+verification. See
 [MAINTAINING.md](MAINTAINING.md) for the maintenance contract.
 
 ## What's built — feature map
