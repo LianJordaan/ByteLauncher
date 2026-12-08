@@ -14,9 +14,15 @@ on:
       - 'sync/**'
     paths:
       - '.github/workflows/fork-build.yml'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'rust-toolchain.toml'
       - 'apps/app/**'
       - 'apps/app-frontend/**'
       - 'packages/app-lib/**'
+      - 'packages/modrinth-sandbox/**'
+      - 'packages/modrinth-app-analytics-sdk/**'
+      - 'packages/modrinth-app-analytics-types/**'
       - 'packages/app-macros/**'
       - 'packages/assets/**'
       - 'packages/ui/**'
@@ -43,6 +49,12 @@ jobs:
         with:
           rustflags: ''
 
+      - name: Setup Java for launcher and sandbox helpers
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
       - name: Enable Corepack
         run: corepack enable
 
@@ -65,7 +77,16 @@ jobs:
         run: |
           cargo test --release --locked -p theseus --lib jre
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          cargo test --release --locked -p theseus --lib java_security_tests
+          cargo test --release --locked -p theseus --lib launcher::args
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo test --release --locked -p theseus --lib launcher::sandbox::tests
+
+      - name: Test sandbox path access
+        run: cargo test --release --locked -p modrinth-sandbox --lib
+
+      - name: Smoke-test sandboxed Java
+        timeout-minutes: 10
+        run: cargo run --release --locked -p modrinth-sandbox --example run -- --read "$env:JAVA_HOME" "$env:JAVA_HOME\bin\java.exe" -version
 
       - name: Build standalone Windows exe (no installer)
         run: pnpm --filter=@modrinth/app run tauri build --no-bundle
@@ -83,6 +104,31 @@ jobs:
             ls -la target/release/*.exe >&2 || true
             exit 1
           fi
+
+      - name: Verify ByteLauncher sandbox helper entry point
+        timeout-minutes: 2
+        shell: pwsh
+        run: |
+          $helperStart = [System.Diagnostics.ProcessStartInfo]::new((Resolve-Path 'dist/ByteLauncher.exe').Path, '--modrinth-sandbox-helper')
+          $helperStart.UseShellExecute = $false
+          $helperStart.CreateNoWindow = $true
+          $helperStart.RedirectStandardError = $true
+          $helperStart.Environment['APPDATA'] = Join-Path $env:RUNNER_TEMP 'ByteLauncher-helper-smoke/roaming'
+          $helperStart.Environment['LOCALAPPDATA'] = Join-Path $env:RUNNER_TEMP 'ByteLauncher-helper-smoke/local'
+          $helperProcess = [System.Diagnostics.Process]::Start($helperStart)
+          $helperErrorTask = $helperProcess.StandardError.ReadToEndAsync()
+          if (-not $helperProcess.WaitForExit(15000)) {
+            $helperProcess.Kill($true)
+            throw 'Sandbox helper did not reject the incomplete protocol invocation promptly'
+          }
+          $helperError = $helperErrorTask.GetAwaiter().GetResult()
+          if ($helperProcess.ExitCode -ne 1 -or $helperError -notmatch 'Error running sandbox helper') {
+            throw "Sandbox helper entry-point check failed (exit $($helperProcess.ExitCode)): $helperError"
+          }
+
+      - name: Smoke-test sandbox with the built app helper
+        timeout-minutes: 10
+        run: cargo run --release --locked -p modrinth-sandbox --example run -- --helper-executable "$PWD\dist\ByteLauncher.exe" --read "$env:JAVA_HOME" "$env:JAVA_HOME\bin\java.exe" -version
 
       - name: Build launcher shim
         run: cargo build --release --manifest-path fork/shim/Cargo.toml

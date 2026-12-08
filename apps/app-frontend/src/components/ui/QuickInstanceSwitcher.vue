@@ -25,7 +25,6 @@ import {
 } from '@/composables/use-quick-instance-limit.ts'
 import { injectInstanceLaunchState } from '@/features/instances/launch-state'
 import { useHiddenInstances } from '@/features/library/hidden-instances/use-hidden-instances'
-import { trackEvent } from '@/helpers/analytics'
 import { getInstanceIconUrl, kill, run } from '@/helpers/instance'
 import { get_all } from '@/helpers/process'
 import { showInstanceInFolder } from '@/helpers/utils'
@@ -300,24 +299,14 @@ async function playInstance(instance) {
 	)
 		return
 	await instanceLaunch
-		.run(instance.id, () => run(instance.id))
-		.catch((err) => handleSevereError(err, { instanceId: instance.id }))
-		.finally(() => {
-			trackEvent('InstanceStart', {
-				loader: instance.loader,
-				game_version: instance.game_version,
-				source: 'QuickInstanceSwitcher',
-			})
+		.run(instance.id, async () => {
+			await run(instance.id)
 		})
+		.catch((err) => handleSevereError(err, { instanceId: instance.id }))
 }
 
 async function stopInstance(instance) {
 	await kill(instance.id).catch(handleError)
-	trackEvent('InstanceStop', {
-		loader: instance.loader,
-		game_version: instance.game_version,
-		source: 'QuickInstanceSwitcher',
-	})
 }
 
 function openContextMenu(event, instance) {

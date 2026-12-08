@@ -20,12 +20,12 @@ A "Vencord for the Modrinth App": a forked Modrinth desktop app (Tauri v2 + WebV
 - **Don't install or run things on the user's PC without asking.** Git ops and writing files are fine; building/running the app or installing toolchains needs explicit OK.
 - **`gh` CLI is NOT installed.** Use plain `git` (SSH auth works as LianJordaan) or the GitHub REST API via `curl`/Python (unauthenticated = 60 req/hr).
 - **Keep the patch set thin** (new files + a few one-line hooks) so `git merge <upstream-tag>` rarely conflicts.
-- **Ship carefully:** the proven loop is *write code → run a Workflow of review agents (compile / vue-tsc / logic / safety) → fix findings → commit → tag `v0.23.4-fork.N` → poll the CI run until it concludes*. Risky native code (exe swap, launcher changes) gets adversarially reviewed before tagging.
+- **Ship carefully:** the proven loop is *write code → run a Workflow of review agents (compile / vue-tsc / logic / safety) → fix findings → commit → tag `v0.24.0-fork.N` → poll the CI run until it concludes*. Risky native code (exe swap, launcher changes) gets adversarially reviewed before tagging.
 - **Indentation:** Rust files use **4 spaces** (rustfmt); frontend (JS/Vue) uses **tabs**. (The upstream "use TAB everywhere" note below is about the frontend.)
 
 ## Current status
 
-The source adopts upstream **v0.23.4**. The latest published ByteLauncher release is [**v0.23.4-fork.1**](https://github.com/LianJordaan/ByteLauncher/releases/tag/v0.23.4-fork.1); source syncing and release publication remain separate, manual actions. ByteLauncher is fully rebranded, defaults to a purple theme, and retains its plugins, Multi-Launch, hosting integration, and custom updater. Published releases provide a standalone `ByteLauncher.exe` plus online and offline NSIS installers; the shared `ModrinthApp` data identifier stays unchanged.
+The candidate source adopts upstream **v0.24.0**, including optional instance sandboxing and settings autosave; its validation and publication are pending. The latest published ByteLauncher release remains [**v0.23.4-fork.1**](https://github.com/LianJordaan/ByteLauncher/releases/tag/v0.23.4-fork.1); source syncing and release publication remain separate, manual actions. ByteLauncher is fully rebranded, defaults to a purple theme, and retains its plugins, Multi-Launch, hosting integration, and custom updater. Published releases provide a standalone `ByteLauncher.exe` plus online and offline NSIS installers; the shared `ModrinthApp` data identifier stays unchanged.
 
 Upstream sync is **manual only**. Keep developing and releasing ByteLauncher independently, and merge a chosen upstream release when useful. Do not restore a schedule or assume every Modrinth release must be pulled. Run **Actions → Sync with upstream Modrinth** from `main`, optionally select `upstream_tag` (blank selects latest stable), and leave `publish_release` off unless the owner wants a release as part of that sync. The candidate Windows build must pass before the workflow updates `main`.
 
@@ -46,11 +46,12 @@ scheduled upstream sync or automatic release publication.
 
 Keep the upstream Java4Shell Base64-intrinsics workaround effective after custom
 JVM arguments. These changes mitigate risk without establishing exploit immunity.
-CI passed **35 compiled Rust tests** and built the Windows app plus both
-installers. Interactive managed-Java migration, launch, and deferred-cleanup
-smoke testing remains outstanding; do not describe CI or source review as
-completed runtime verification. See [MAINTAINING.md](MAINTAINING.md) for the
-maintenance contract.
+The published **v0.23.4-fork.1** passed **35 compiled Rust tests** and Windows app
+and installer builds in CI. These results belong to the prior release;
+**v0.24.0** candidate validation is pending. Interactive managed-Java migration,
+launch, and deferred-cleanup smoke testing remains outstanding; do not describe
+CI or source review as completed runtime verification. See
+[MAINTAINING.md](MAINTAINING.md) for the maintenance contract.
 
 ## What's built — feature map
 

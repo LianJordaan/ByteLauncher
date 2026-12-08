@@ -5,8 +5,10 @@ ByteLauncher is an independently maintained fork of `modrinth/code`. Its
 features and releases follow their own pace. Upstream remains available as a
 reference; there is no requirement to pull or merge each Modrinth release.
 
-The current source adopts upstream **v0.23.4**. The latest published ByteLauncher
-release is [**v0.23.4-fork.1**](https://github.com/LianJordaan/ByteLauncher/releases/tag/v0.23.4-fork.1).
+The candidate source adopts upstream **v0.24.0**, including optional instance
+sandboxing and settings autosave. Its validation and publication are pending.
+The latest published ByteLauncher release remains
+[**v0.23.4-fork.1**](https://github.com/LianJordaan/ByteLauncher/releases/tag/v0.23.4-fork.1).
 Upstream source syncing and release publication remain separate, manual actions.
 
 ## The patch set at a glance
@@ -39,7 +41,7 @@ Node toolchain. Everything builds in **GitHub Actions**:
 - **`fork-release.yml`** — builds the standalone `ByteLauncher.exe` (`--no-bundle`,
   no installer) and publishes it as a GitHub Release asset. Triggered by pushing a
   `v*` tag, or manually via **Actions → Fork release → Run workflow** with a version
-	like `v0.23.4-fork.1`. To install: drop `ByteLauncher.exe` anywhere (e.g.
+	like `v0.24.0-fork.1`. To install: drop `ByteLauncher.exe` anywhere (e.g.
   `%LOCALAPPDATA%\ByteLauncher\`); it reads the shared `%AppData%\ModrinthApp\` data.
 - **`fork-sync.yml`** — manual upstream sync. Merges a selected release into a
 	candidate and validates a Windows build before updating `main`. Publishing a
@@ -65,8 +67,8 @@ preserving ByteLauncher customizations before trying again.
 
 ## Cutting a release manually
 
-1. **Actions → Fork release → Run workflow**, enter a version (e.g. `v0.23.4-fork.1`), or
-2. push a tag: `git tag v0.23.4-fork.1 && git push origin v0.23.4-fork.1`.
+1. **Actions → Fork release → Run workflow**, enter a version (e.g. `v0.24.0-fork.1`), or
+2. push a tag: `git tag v0.24.0-fork.1 && git push origin v0.24.0-fork.1`.
 
 The build sets the app version from the tag so the in-app update banner can
 compare against it.
@@ -76,7 +78,7 @@ compare against it.
 1. Open **Actions → Sync with upstream Modrinth → Run workflow** and select
 	**main**. The workflow accepts runs from `main` only and explicitly checks out
 	that branch.
-2. Optionally enter an **`upstream_tag`**, such as `v0.23.4`. Leave it blank to
+2. Optionally enter an **`upstream_tag`**, such as `v0.24.0`. Leave it blank to
 	select Modrinth's latest stable release. Older bases are rejected to prevent
 	accidental downgrades.
 3. Leave **`publish_release`** unchecked to update source only. Check it to also
@@ -93,7 +95,7 @@ The upstream marker and Git ancestry identify releases already integrated into
 the source. Running a source-only sync for that same base is a no-op. You can
 request publication for the current base later; existing release tags are never
 moved. For subsequent ByteLauncher feature releases on that base, use a new
-version such as `v0.23.4-fork.1` through **Fork release**.
+version such as `v0.24.0-fork.1` through **Fork release**.
 
 If a release tag exists but its build or dispatch failed, sync will leave the tag
 in place. Retry **Fork release** manually on that tag with the same version.
@@ -127,10 +129,12 @@ shared user-data directory.
 Keep upstream v0.23.4's Java4Shell workaround (`-XX:-UseBASE64Intrinsics` for
 supported Java versions) effective **after custom JVM arguments**. Updating Java
 and retaining this workaround are security mitigations, not proof of exploit
-immunity. CI passed **35 compiled Rust tests** and built the Windows standalone
-app and online/offline installers. Interactive managed-Java migration, launch,
-and deferred-cleanup smoke tests remain outstanding; source inspection and CI
-do not establish that runtime verification has passed.
+immunity. The published **v0.23.4-fork.1** passed **35 compiled Rust tests** and
+Windows standalone app and online/offline installer builds in CI. Those results
+belong to the prior release; **v0.24.0** candidate validation is pending.
+Interactive managed-Java migration, launch, and deferred-cleanup smoke tests
+remain outstanding; source inspection and CI do not establish that runtime
+verification has passed.
 
 ## Enabling the bundled auto-updater (later)
 

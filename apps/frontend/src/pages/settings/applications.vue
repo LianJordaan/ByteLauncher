@@ -310,6 +310,7 @@
 	</div>
 </template>
 <script setup>
+import { getApiErrorMessage } from '@modrinth/api-client'
 import {
 	CheckIcon,
 	EditIcon,
@@ -354,7 +355,7 @@ import {
 	toggleScope,
 	useScopes,
 } from '~/composables/auth/scopes.ts'
-import { isReauthCancelled, runPrivileged } from '~/composables/reauth.ts'
+import { ensurePrivileged, isReauthCancelled, runPrivileged } from '~/composables/reauth.ts'
 
 const { data: globals } = useGlobals()
 
@@ -594,7 +595,8 @@ const {
 	enabled: computed(() => !!auth.value?.user?.id),
 })
 
-function openCreateApp() {
+async function openCreateApp() {
+	if (!(await ensurePrivileged())) return
 	name.value = null
 	icon.value = null
 	scopesVal.value = BigInt(0)
@@ -708,7 +710,7 @@ async function createApp() {
 		if (!isReauthCancelled(err)) {
 			addNotification({
 				title: formatMessage(commonMessages.errorNotificationTitle),
-				text: err.data ? err.data.description : err,
+				text: getApiErrorMessage(err),
 				type: 'error',
 			})
 		}
@@ -773,7 +775,7 @@ async function editApp() {
 	} catch (err) {
 		addNotification({
 			title: formatMessage(commonMessages.errorNotificationTitle),
-			text: err.data ? err.data.description : err,
+			text: getApiErrorMessage(err),
 			type: 'error',
 		})
 	}
@@ -793,7 +795,7 @@ async function removeApp() {
 	} catch (err) {
 		addNotification({
 			title: formatMessage(commonMessages.errorNotificationTitle),
-			text: err.data ? err.data.description : err,
+			text: getApiErrorMessage(err),
 			type: 'error',
 		})
 	}
